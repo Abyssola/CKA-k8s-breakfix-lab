@@ -12,7 +12,8 @@ While prepping for the CKA, I kept hearing the same story from people who failed
 
 So I built that habit directly into my practice environment:
 - Every time you inject a question, the lab **automatically switches your active context to a decoy (`k8s-sandbox`)** — forcing you to copy and run `kubectl config use-context ...` on every single task until it becomes muscle memory.
-- The **30/70 web UI** (question pane + live `xterm.js` terminal inside `root@cka-cp`) mirrors the real exam layout with a countdown timer, **24 Twist scenarios (12 topics × Variants A & B)**, **10 Blind Break-Fix troubleshooting drills**, and **Exam Mode**.
+- I intentionally set the default timer to **1 hour 30 minutes** (30 minutes shorter than the real 2-hour CKA) because the PSI exam UI is notoriously laggy and buggy — if you can comfortably finish under 1h 30m locally, you'll have plenty of buffer to absorb exam-day lag.
+- The **30/70 web UI** (question pane + live `xterm.js` terminal inside `root@cka-cp`) mirrors the real exam layout with **24 Twist scenarios (12 topics × Variants A & B)**, **10 Blind Break-Fix troubleshooting drills**, and **Exam Mode**.
 
 ---
 
