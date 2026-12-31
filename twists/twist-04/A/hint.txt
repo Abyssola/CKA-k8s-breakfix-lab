@@ -1,0 +1,1 @@
+Edit `deploy/cms-app` and add identical `resources: {requests: {cpu: 100m, memory: 128Mi}, limits: {cpu: 100m, memory: 128Mi}}` to both `initContainers[0]` and `containers[0]`, then scale to 3.

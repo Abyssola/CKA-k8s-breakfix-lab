@@ -1,0 +1,10 @@
+Set configuration context:
+  kubectl config use-context k8s-net
+
+Context: Users report checkout failures in namespace shop-net.
+
+Task:
+In namespace shop-net, the pod frontend must be able to reach http://payments-svc:8080 and receive HTTP 200.
+1. Diagnose why requests from frontend to http://payments-svc:8080 fail or time out.
+2. Fix the issue(s) WITHOUT changing the Service name (payments-svc), Service port (8080), or deleting the payments Deployment.
+3. Keep network isolation intact (do NOT simply delete all NetworkPolicies if a proper allow rule can be fixed).

@@ -1,0 +1,9 @@
+Set configuration context:
+  kubectl config use-context k8s-ops
+
+Context: PVC orders-pvc in namespace db-b is stuck in Pending and Deployment orders-db cannot start.
+
+Task:
+1. Investigate why orders-pvc is not binding to existing PersistentVolume pv-beta.
+2. Fix pv-beta so orders-pvc binds to it cleanly (do NOT delete orders-pvc or orders-db).
+3. Verify orders-pvc is Bound to pv-beta and orders-db is 1/1 Ready.

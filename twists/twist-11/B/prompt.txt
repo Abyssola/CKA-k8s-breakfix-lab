@@ -1,0 +1,9 @@
+Set configuration context:
+  kubectl config use-context k8s-sec
+
+Context: Deployment nginx-tls in namespace tls-b currently supports ONLY TLSv1.2.
+
+Task (Classic Real-Exam Twist!):
+1. Update ConfigMap nginx-tls-cm in tls-b to **ADD TLSv1.3** while keeping TLSv1.2 supported (ssl_protocols TLSv1.2 TLSv1.3;).
+2. Restart Deployment nginx-tls so the updated config loads.
+3. Verify BOTH --tls-max 1.2 AND --tlsv1.3 return tls-ok from https://nginx-tls-svc:443.

@@ -1,0 +1,1 @@
+Use `helm repo add argo-a https://argoproj.github.io/argo-helm && helm repo update`, then `helm template argocd argo-a/argo-cd -n gitops-a --set crds.install=false > /tmp/argo-a.yaml`.

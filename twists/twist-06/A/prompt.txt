@@ -1,0 +1,8 @@
+Set configuration context:
+  kubectl config use-context k8s-edge
+
+Context: You are auditing Gateway API Custom Resource Definitions on the cluster.
+
+Task:
+1. List all CRDs belonging to gateway.networking.k8s.io and save the output to /tmp/gw-crds.txt.
+2. Using kubectl explain, extract the documentation for httproute.spec.rules and save it to /tmp/httproute-rules.txt.

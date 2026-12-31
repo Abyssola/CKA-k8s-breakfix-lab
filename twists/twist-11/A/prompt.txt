@@ -1,0 +1,9 @@
+Set configuration context:
+  kubectl config use-context k8s-sec
+
+Context: Deployment nginx-tls in namespace tls-a mounts nginx config from ConfigMap nginx-tls-cm and currently supports TLSv1.2 and TLSv1.3.
+
+Task:
+1. Update ConfigMap nginx-tls-cm in tls-a so nginx supports **ONLY TLSv1.3** (disable TLSv1.2).
+2. Restart Deployment nginx-tls so the new config takes effect.
+3. Verify using a curl pod that --tls-max 1.2 FAILS and --tlsv1.3 SUCCEEDS against https://nginx-tls-svc.tls-a.svc.cluster.local:443.

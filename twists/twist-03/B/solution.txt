@@ -1,0 +1,1 @@
+Edit `deploy/billing-api` to add `emptyDir` mounted at `/opt/logs` in both `api` and `audit-tail`.

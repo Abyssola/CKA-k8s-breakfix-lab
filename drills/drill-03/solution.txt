@@ -1,0 +1,6 @@
+Root cause:
+`/etc/kubernetes/manifests/kube-apiserver.yaml` referenced a non-existent cert file: `/etc/kubernetes/pki/apiserver-etcd-client-old.crt` instead of `/etc/kubernetes/pki/apiserver-etcd-client.crt`.
+
+Fix:
+  ./cka-lab.sh ssh cp
+  sudo sed -i 's/apiserver-etcd-client-old.crt/apiserver-etcd-client.crt/g' /etc/kubernetes/manifests/kube-apiserver.yaml

@@ -1,0 +1,1 @@
+SSH into cka-w2 (`./cka-lab.sh ssh w2`), check `systemctl status kubelet` and `journalctl -u kubelet -n 40`, and also check `kubectl get nodes` for `SchedulingDisabled`.

@@ -1,0 +1,1 @@
+Inspect `k -n gw-a get ingress shop-ing -o yaml` first to see secret `shop-tls` and path `/api` -> `shop-svc:80`.

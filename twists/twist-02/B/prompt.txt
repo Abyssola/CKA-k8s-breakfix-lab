@@ -1,0 +1,10 @@
+Set configuration context:
+  kubectl config use-context k8s-prod
+
+Context: You need a customized Argo CD Helm template for production.
+
+Task:
+1. Create namespace gitops-b.
+2. Render the argo-cd chart from https://argoproj.github.io/argo-helm into /tmp/argo-b.yaml for namespace gitops-b with:
+   - CRDs disabled (crds.install=false)
+   - Server replicas set to 2 (server.replicas=2).

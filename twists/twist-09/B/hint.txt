@@ -1,0 +1,1 @@
+Use two entries under `spec.rules:` in `HTTPRoute`, one for `/v1` (`svc-v1:80`) and one for `/v2` (`svc-v2:8080`).

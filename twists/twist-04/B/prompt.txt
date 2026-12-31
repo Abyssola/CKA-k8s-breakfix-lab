@@ -1,0 +1,10 @@
+Set configuration context:
+  kubectl config use-context k8s-ops
+
+Context: Deployment report-app in namespace res-b is stuck in Pending due to over-allocated resources.
+
+Task:
+1. Fix report-app so both its initContainer and main container use:
+   - requests: cpu: 100m, memory: 64Mi
+   - limits: cpu: 200m, memory: 128Mi
+2. Ensure report-app runs with 2/2 Ready replicas.

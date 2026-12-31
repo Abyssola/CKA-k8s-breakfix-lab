@@ -1,0 +1,13 @@
+Root cause (2 issues):
+1. `checkout-api` targets `nodeSelector: pool=dedicated` (`cka-w1`), which has taint `env=dedicated:NoSchedule`, but the pod spec has no matching toleration.
+2. Container requests `cpu: "16"`, which exceeds the VM's 2 vCPU capacity.
+
+Fix:
+  kubectl -n prod-sched edit deploy checkout-api
+  # 1) Reduce cpu request (e.g. "50m")
+  # 2) Add toleration:
+  #    tolerations:
+  #    - key: "env"
+  #      operator: "Equal"
+  #      value: "dedicated"
+  #      effect: "NoSchedule"

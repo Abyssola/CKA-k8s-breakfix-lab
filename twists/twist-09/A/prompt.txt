@@ -1,0 +1,9 @@
+Set configuration context:
+  kubectl config use-context k8s-edge
+
+Context: Namespace gw-a has an existing HTTPS Ingress named shop-ing and a GatewayClass named nginx-class.
+
+Task:
+Migrate shop-ing to the Gateway API in namespace gw-a:
+1. Create Gateway shop-gw (gatewayClassName: nginx-class) for hostname shop.cka.local preserving the HTTPS port 443 and TLS Secret from shop-ing.
+2. Create HTTPRoute shop-route attached to shop-gw for hostname shop.cka.local preserving the path prefix and backend Service/port from shop-ing.

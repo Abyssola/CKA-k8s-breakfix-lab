@@ -1,0 +1,8 @@
+Root cause (2 issues):
+1. `CreateContainerConfigError`: env var `BANNER_TEXT` references missing ConfigMap key `BANNER_MSG` in `portal-config`.
+2. `readinessProbe` hits `/nonexistent-health-check` on port `8080`, whereas nginx serves `/` on port `80`.
+
+Fix:
+  kubectl -n web-ops patch cm portal-config -p '{"data":{"BANNER_MSG":"Welcome"}}'
+  kubectl -n web-ops edit deploy portal-web
+  # Fix readinessProbe httpGet path to "/" and port to 80

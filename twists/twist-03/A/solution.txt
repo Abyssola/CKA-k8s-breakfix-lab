@@ -1,0 +1,1 @@
+Edit `deploy/shop-web`: add `volumes: [{name: logs, emptyDir: {}}]` and mount `logs` at `/var/log` in both `app` and new container `log-shipper` (`busybox:1.36`, `command: ["/bin/sh","-c","tail -n+1 -f /var/log/app.log"]`).

@@ -1,0 +1,1 @@
+SSH into `cka-cp`, check `sudo crictl ps -a | grep apiserver` and `sudo grep etcd-servers /etc/kubernetes/manifests/kube-apiserver.yaml` (etcd client port is `2379`, not peer port `2380`!).

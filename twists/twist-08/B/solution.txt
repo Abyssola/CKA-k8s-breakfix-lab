@@ -1,0 +1,1 @@
+Edit `deploy/ml-worker` in `sched-b` and add toleration `{key: tier, operator: Equal, value: gpu, effect: NoExecute}`.

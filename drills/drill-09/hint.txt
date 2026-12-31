@@ -1,0 +1,1 @@
+When egress is default-denied, a pod needs TWO egress allowances to reach a Service by DNS name: (1) UDP/TCP port 53 to `kube-system` (CoreDNS), and (2) TCP port 80 to the `api-backend` pods.

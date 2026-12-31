@@ -1,0 +1,1 @@
+Edit `deploy/web-np` to add `ports: [{containerPort: 80, name: http, protocol: TCP}]`, then expose/create `NodePort` Service with `nodePort: 30080`.

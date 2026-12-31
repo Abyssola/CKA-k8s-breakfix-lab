@@ -1,0 +1,1 @@
+Add a toleration for `key: tier, operator: Equal, value: gpu, effect: NoExecute` in `deploy/ml-worker`.

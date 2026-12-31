@@ -1,0 +1,11 @@
+Set configuration context:
+  kubectl config use-context k8s-ops
+Target node (if SSH needed): ssh cka-cp
+
+Context: Application teams report that newly created pods are stuck indefinitely.
+
+Task:
+In namespace ops-sched, Deployment batch-worker (2 replicas) is stuck in Pending even though worker nodes have plenty of resources.
+1. Diagnose why new pods are not being scheduled across the cluster.
+2. Fix the underlying cluster issue.
+3. Ensure both replicas of batch-worker in namespace ops-sched reach Running and Ready.

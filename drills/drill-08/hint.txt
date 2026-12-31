@@ -1,0 +1,1 @@
+Run `kubectl -n web-ops describe pods -l app=portal-web`. Fix the startup error first, then watch the readiness probe.

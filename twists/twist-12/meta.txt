@@ -1,0 +1,2 @@
+NodePort Exposure & Control-Plane / etcd Outage
+Troubleshooting (30%) & Networking — Q15 & Q16 Twists

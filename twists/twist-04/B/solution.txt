@@ -1,0 +1,1 @@
+Edit `deploy/report-app` in `res-b` to set `requests: {cpu: 100m, memory: 64Mi}` and `limits: {cpu: 200m, memory: 128Mi}` on both `prep` and `app`.

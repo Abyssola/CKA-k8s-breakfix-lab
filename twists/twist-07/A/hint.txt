@@ -1,0 +1,1 @@
+Run `k get pc` (ignore `system-*`), create `high-priority-a` with `--value=49999`, then patch `deploy/logger-a`.

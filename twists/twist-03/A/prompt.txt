@@ -1,0 +1,9 @@
+Set configuration context:
+  kubectl config use-context k8s-ops
+
+Context: Deployment shop-web in namespace sidecar-a writes logs to /var/log/app.log.
+
+Task:
+1. Update Deployment shop-web in sidecar-a to add a sidecar container named log-shipper using image busybox:1.36.
+2. Run command /bin/sh -c "tail -n+1 -f /var/log/app.log" in log-shipper.
+3. Share /var/log between both containers using an emptyDir volume and verify log-shipper outputs log lines.

@@ -1,0 +1,9 @@
+Root cause (3 layered bugs):
+1. `payments-svc` selector was `app: payment-api` instead of `app: payments` (so Endpoints were empty).
+2. `payments-svc` `targetPort` was `8080`, but the nginx container listens on port `80`.
+3. NetworkPolicy `allow-frontend-to-payments` allowed `app: storefront` on port `8080`, instead of `app: frontend` on container port `80`.
+
+Fix:
+  kubectl -n shop-net patch svc payments-svc -p '{"spec":{"selector":{"app":"payments"},"ports":[{"name":"http","port":8080,"targetPort":80}]}}'
+  kubectl -n shop-net edit netpol allow-frontend-to-payments
+  # Change podSelector matchLabels to app: frontend and ingress port to 80

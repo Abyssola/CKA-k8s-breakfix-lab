@@ -1,0 +1,1 @@
+Create PVC `db-claim` with `storageClassName: manual-a`, `ReadWriteOnce`, `250Mi`, then replace `emptyDir: {}` in `/tmp/db-a-deploy.yaml` with `persistentVolumeClaim: {claimName: db-claim}` and `k apply -f /tmp/db-a-deploy.yaml`.

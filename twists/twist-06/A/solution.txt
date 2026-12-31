@@ -1,0 +1,2 @@
+k get crd | grep gateway.networking.k8s.io > /tmp/gw-crds.txt
+k explain httproute.spec.rules > /tmp/httproute-rules.txt

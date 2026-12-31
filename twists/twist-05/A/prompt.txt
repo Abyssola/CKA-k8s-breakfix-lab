@@ -1,0 +1,11 @@
+Set configuration context:
+  kubectl config use-context k8s-ops
+
+Context: You need to configure autoscaling for web-deploy in namespace hpa-a.
+
+Task:
+Create a HorizontalPodAutoscaler (autoscaling/v2) named web-hpa in namespace hpa-a that:
+1. Targets Deployment web-deploy.
+2. Targets 50% average CPU utilization.
+3. Sets minReplicas: 1 and maxReplicas: 4.
+4. Configures a scaleDown stabilizationWindowSeconds of 30.

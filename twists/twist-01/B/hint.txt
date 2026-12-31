@@ -1,0 +1,1 @@
+Inspect `k get pv pv-beta -o yaml`: remove stale `spec.claimRef` AND change `storageClassName` from `old-class` to `standard-b`.

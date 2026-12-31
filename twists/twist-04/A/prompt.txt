@@ -1,0 +1,10 @@
+Set configuration context:
+  kubectl config use-context k8s-prod
+
+Context: Deployment cms-app in namespace res-a has an initContainer and a main container.
+
+Task:
+1. Scale cms-app to 0, then configure BOTH the init container (init-setup) and main container (cms) with identical resource requests & limits:
+   - requests: cpu: 100m, memory: 128Mi
+   - limits: cpu: 100m, memory: 128Mi
+2. Scale cms-app back to 3 replicas and ensure all 3 are Ready.

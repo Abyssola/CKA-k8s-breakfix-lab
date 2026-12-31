@@ -1,0 +1,2 @@
+k -n tls-a edit cm nginx-tls-cm  # change ssl_protocols to TLSv1.3;
+k -n tls-a rollout restart deploy nginx-tls

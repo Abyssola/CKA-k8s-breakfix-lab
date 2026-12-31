@@ -1,0 +1,2 @@
+ssh cka-cp
+sudo sed -i 's/:2380/:2379/g' /etc/kubernetes/manifests/kube-apiserver.yaml

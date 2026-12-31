@@ -1,0 +1,1 @@
+Mount the same `emptyDir` volume at `/opt/logs` in both `api` and `audit-tail`.

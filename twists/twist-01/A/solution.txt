@@ -1,0 +1,4 @@
+1. Create PVC `db-claim` in `db-a` matching `pv-alpha` (`manual-a`, `ReadWriteOnce`, `250Mi`).
+2. Edit `/tmp/db-a-deploy.yaml` replacing `emptyDir: {}` with `persistentVolumeClaim:
+          claimName: db-claim`.
+3. `k apply -f /tmp/db-a-deploy.yaml`.

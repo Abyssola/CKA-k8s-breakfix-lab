@@ -1,0 +1,1 @@
+Use a SINGLE `from:` item combining BOTH `namespaceSelector: {matchLabels: {kubernetes.io/metadata.name: fe-a}}` AND `podSelector: {matchLabels: {app: web}}` (no extra `-` between them!).

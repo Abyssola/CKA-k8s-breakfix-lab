@@ -1,0 +1,8 @@
+Set configuration context:
+  kubectl config use-context k8s-net
+
+Context: Deployment web-np is running in namespace np-svc-a.
+
+Task:
+1. Configure Deployment web-np so its container explicitly declares port 80, name: http, protocol: TCP.
+2. Create a NodePort Service named web-np-svc in np-svc-a exposing port 80 → targetPort 80, protocol: TCP, with nodePort: 30080.

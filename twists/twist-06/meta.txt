@@ -1,0 +1,2 @@
+CRDs Inspection, `kubectl explain` & Custom Resources
+Cluster Architecture (25%) — Q6 Twists

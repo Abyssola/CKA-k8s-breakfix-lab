@@ -1,0 +1,13 @@
+Set configuration context:
+  kubectl config use-context k8s-edge
+
+Context: Your team is migrating edge routing to the Kubernetes Gateway API in namespace edge-gw.
+
+Task:
+In namespace edge-gw, there is a GatewayClass (cka-gw-class), a Gateway (edge-gateway), an HTTPRoute (app-route), and two Services (v1-svc and v2-svc, both on port 80).
+app-route is supposed to:
+1. Attach to Gateway edge-gateway (in namespace edge-gw) for hostname app.cka.local.
+2. Route path prefix /v1 to Service v1-svc on port 80.
+3. Route path prefix /v2 to Service v2-svc on port 80.
+
+Inspect edge-gateway and app-route and fix all specification errors so they match the requirements cleanly.

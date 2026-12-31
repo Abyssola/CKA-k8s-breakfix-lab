@@ -1,0 +1,1 @@
+Check three layers in `shop-net`: (1) `kubectl -n shop-net get endpoints payments-svc`, (2) the Service `targetPort` vs container port, and (3) the NetworkPolicy podSelector & port.

@@ -1,0 +1,8 @@
+Set configuration context:
+  kubectl config use-context k8s-prod
+
+Context: Deployment logger-b runs in namespace prio-b.
+
+Task:
+1. Create a PriorityClass named critical-nonpreempt with value **1 less** than the highest user-defined PriorityClass (ignore system-*) and preemptionPolicy: Never.
+2. Patch Deployment logger-b in prio-b to use critical-nonpreempt.

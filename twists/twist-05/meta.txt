@@ -1,0 +1,2 @@
+HorizontalPodAutoscaler (HPA + Stabilization Window)
+Workloads (15%) — Q5 Twists

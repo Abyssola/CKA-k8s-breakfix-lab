@@ -1,0 +1,10 @@
+Set configuration context:
+  kubectl config use-context k8s-edge
+
+Context: You need multi-path HTTP routing via Gateway API in namespace gw-b using existing GatewayClass nginx-class.
+
+Task:
+1. Create Gateway portal-gw in gw-b (gatewayClassName: nginx-class) listening on HTTP port 80 for hostname portal.cka.local.
+2. Create HTTPRoute portal-route in gw-b attached to portal-gw for portal.cka.local with two PathPrefix rules:
+   - /v1 → Service svc-v1 port 80
+   - /v2 → Service svc-v2 port 8080

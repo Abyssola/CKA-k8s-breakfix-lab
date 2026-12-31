@@ -1,0 +1,7 @@
+Root cause:
+`/etc/kubernetes/manifests/kube-scheduler.yaml` on `cka-cp` had a typo in a CLI flag: `--authentication-kubeconfg` instead of `--authentication-kubeconfig`.
+
+Fix:
+  ./cka-lab.sh ssh cp
+  sudo sed -i 's/--authentication-kubeconfg/--authentication-kubeconfig/g' /etc/kubernetes/manifests/kube-scheduler.yaml
+  # Wait ~15s for kubelet to restart kube-scheduler

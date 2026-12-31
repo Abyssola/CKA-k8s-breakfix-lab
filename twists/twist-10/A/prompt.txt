@@ -1,0 +1,7 @@
+Set configuration context:
+  kubectl config use-context k8s-net
+
+Context: Namespace be-a has a deny-all ingress policy protecting Deployment db (app=db, port 80).
+
+Task:
+Create a least-privilege NetworkPolicy named allow-fe-to-db in namespace be-a that allows ONLY pods labeled app=web in namespace fe-a to reach pods labeled app=db in be-a on TCP port 80 (pods in namespace other-a must remain blocked).

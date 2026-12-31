@@ -1,0 +1,1 @@
+Check `kubectl -n kube-system get pods` and inspect the static pod manifests in `/etc/kubernetes/manifests/` on `cka-cp`.

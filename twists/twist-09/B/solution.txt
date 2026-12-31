@@ -1,0 +1,1 @@
+Create `Gateway/portal-gw` (HTTP 80, `nginx-class`) and `HTTPRoute/portal-route` with two `PathPrefix` rules (`/v1` -> `svc-v1:80`, `/v2` -> `svc-v2:8080`).

@@ -1,0 +1,1 @@
+Create `autoscaling/v2` HPA `api-hpa` in `hpa-b` targeting `api-deploy` with min 2, max 6, CPU 70%, and downscale stabilizationWindowSeconds 60.

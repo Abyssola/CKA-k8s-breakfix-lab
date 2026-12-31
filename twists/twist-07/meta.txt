@@ -1,0 +1,2 @@
+PriorityClass Creation & Deployment Patching
+Workloads & Scheduling (15%) — Q7 Twists

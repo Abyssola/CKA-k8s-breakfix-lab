@@ -1,0 +1,1 @@
+Taint with `k taint node cka-w2 team=alpha:NoSchedule`, then add matching `tolerations` and `nodeName: cka-w2` (or `nodeSelector`) to `alpha-pod`.

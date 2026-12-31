@@ -1,0 +1,11 @@
+Set configuration context:
+  kubectl config use-context k8s-ops
+Target node (if SSH needed): ssh cka-w2
+
+Context: You are troubleshooting a production cluster incident.
+
+Task:
+Worker node cka-w2 is reporting NotReady and can no longer run workloads.
+1. Investigate cka-w2 and restore it to Ready status.
+2. Ensure cka-w2 is schedulable (not cordoned).
+3. Verify that a test pod can be scheduled and run on cka-w2.

@@ -1,0 +1,8 @@
+Set configuration context:
+  kubectl config use-context k8s-prod
+
+Context: You need to isolate worker node cka-w2 for team alpha workloads.
+
+Task:
+1. Add a taint to cka-w2: team=alpha:NoSchedule.
+2. Create a Pod named alpha-pod (nginx:alpine) in namespace sched-a with the matching toleration AND ensure it is scheduled on cka-w2.

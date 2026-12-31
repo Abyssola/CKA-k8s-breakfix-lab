@@ -1,0 +1,1 @@
+Use `k get crd | grep projectcalico.org > /tmp/calico-crds.txt` and `k explain gateway.spec.listeners > /tmp/gw-listeners.txt`.

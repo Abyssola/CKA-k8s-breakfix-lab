@@ -1,0 +1,1 @@
+Add a shared `emptyDir` volume mounted at `/var/log` on **both** `app` and `log-shipper` containers.

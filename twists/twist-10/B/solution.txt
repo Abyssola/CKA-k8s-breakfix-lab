@@ -1,0 +1,1 @@
+Create `allow-client-egress` in `np-b` for `app=client` allowing egress to `namespaceSelector: {kubernetes.io/metadata.name: kube-system}` UDP/TCP 53 and `podSelector: {app: api}` TCP 80.

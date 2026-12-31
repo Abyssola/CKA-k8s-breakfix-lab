@@ -1,0 +1,9 @@
+Set configuration context:
+  kubectl config use-context k8s-ops
+
+Context: Deployment logger-a is running in namespace prio-a. Several user-defined PriorityClasses already exist on the cluster.
+
+Task:
+1. Find the highest existing **user-defined** PriorityClass value (ignore built-in system-* PriorityClasses).
+2. Create a new PriorityClass named high-priority-a with a value **exactly 1 less** than that highest user-defined PriorityClass.
+3. Patch Deployment logger-a in prio-a to use priorityClassName: high-priority-a.

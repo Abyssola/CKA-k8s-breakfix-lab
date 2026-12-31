@@ -1,0 +1,1 @@
+Inspect the Role `audit-reader` and RoleBinding `audit-reader-binding` in `sec-audit`, and test with `kubectl auth can-i --as=system:serviceaccount:sec-audit:audit-sa`.

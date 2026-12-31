@@ -1,0 +1,1 @@
+Generate base YAML with `k -n hpa-a autoscale deploy web-deploy --name=web-hpa --cpu-percent=50 --min=1 --max=4 --dry-run=client -o yaml > hpa.yaml`, then add `behavior.scaleDown.stabilizationWindowSeconds: 30`.

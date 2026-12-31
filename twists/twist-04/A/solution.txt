@@ -1,0 +1,3 @@
+k -n res-a scale deploy cms-app --replicas=0
+k -n res-a edit deploy cms-app  # add matching requests & limits to initContainers and containers
+k -n res-a scale deploy cms-app --replicas=3

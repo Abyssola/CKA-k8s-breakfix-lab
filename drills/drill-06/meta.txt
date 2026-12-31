@@ -1,0 +1,1 @@
+Storage (10%) — Stuck PVC & Released PersistentVolume

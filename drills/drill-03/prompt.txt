@@ -1,0 +1,10 @@
+Set configuration context:
+  kubectl config use-context k8s-prod
+Target node (if SSH needed): ssh cka-cp
+
+Context: A configuration change was made on control-plane node cka-cp, and now kubectl cannot connect to the cluster.
+
+Task:
+1. Diagnose why the Kubernetes API server is unreachable.
+2. Restore control-plane availability without recreating the cluster.
+3. Verify kubectl get nodes succeeds and all kube-system control-plane pods are Running.

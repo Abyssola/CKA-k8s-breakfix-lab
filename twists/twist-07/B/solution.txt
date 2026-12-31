@@ -1,0 +1,2 @@
+k create priorityclass critical-nonpreempt --value=79999 --preemption-policy=Never
+k -n prio-b patch deploy logger-b -p '{"spec":{"template":{"spec":{"priorityClassName":"critical-nonpreempt"}}}}'

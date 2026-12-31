@@ -1,0 +1,1 @@
+Create `Gateway/shop-gw` (`nginx-class`, HTTPS 443, `tls.mode: Terminate`, `certificateRefs: [{name: shop-tls}]`) and `HTTPRoute/shop-route` (`parentRefs: [{name: shop-gw}]`, `hostnames: [shop.cka.local]`, `/api` -> `shop-svc:80`).

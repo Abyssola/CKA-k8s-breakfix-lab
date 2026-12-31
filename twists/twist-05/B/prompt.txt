@@ -1,0 +1,11 @@
+Set configuration context:
+  kubectl config use-context k8s-prod
+
+Context: You need to configure autoscaling for api-deploy in namespace hpa-b.
+
+Task:
+Create an HPA named api-hpa in namespace hpa-b (autoscaling/v2) that:
+1. Targets Deployment api-deploy.
+2. Targets 70% average CPU utilization.
+3. Sets minReplicas: 2 and maxReplicas: 6.
+4. Configures a scaleDown stabilizationWindowSeconds of 60.

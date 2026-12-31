@@ -1,0 +1,2 @@
+k create priorityclass high-priority-a --value=49999
+k -n prio-a patch deploy logger-a -p '{"spec":{"template":{"spec":{"priorityClassName":"high-priority-a"}}}}'

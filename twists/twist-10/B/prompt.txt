@@ -1,0 +1,7 @@
+Set configuration context:
+  kubectl config use-context k8s-net
+
+Context: Namespace np-b has deny-all-egress blocking all outbound traffic.
+
+Task:
+Create a NetworkPolicy named allow-client-egress in np-b so pod client (app=client) can resolve DNS and get HTTP 200 from http://api-svc.np-b.svc.cluster.local:80, while external internet egress (e.g. 1.1.1.1) stays blocked. Do NOT delete deny-all-egress.

@@ -1,0 +1,1 @@
+Allow egress to `kube-system` on UDP/TCP 53 (CoreDNS) AND to `podSelector: {app: api}` on TCP 80.

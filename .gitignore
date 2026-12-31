@@ -1,0 +1,9 @@
+.venv/
+__pycache__/
+*.pyc
+.DS_Store
+*.log
+*.pdf
+*.mp4
+*.bak
+*.swp

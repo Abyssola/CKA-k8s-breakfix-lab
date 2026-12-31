@@ -1,0 +1,1023 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>CKA Exam Simulator — Local Break-Fix Lab</title>
+  <link rel="stylesheet" href="/static/xterm.min.css" />
+  <style>
+    :root {
+      --bg: #0f172a;
+      --panel: #111827;
+      --surface: #1e293b;
+      --border: #334155;
+      --text: #e2e8f0;
+      --muted: #94a3b8;
+      --accent: #38bdf8;
+      --green: #22c55e;
+      --red: #ef4444;
+      --amber: #f59e0b;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html, body {
+      height: 100%;
+      width: 100%;
+      overflow: hidden;
+      background: var(--bg);
+      color: var(--text);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Inter, sans-serif;
+      font-size: 13.5px;
+    }
+    .app {
+      display: flex;
+      flex-direction: column;
+      height: 100vh;
+      width: 100vw;
+    }
+    /* Top Exam Bar */
+    .topbar {
+      height: 48px;
+      background: #0b1120;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 14px;
+      gap: 12px;
+      flex-shrink: 0;
+    }
+    .brand {
+      font-weight: 700;
+      font-size: 14px;
+      color: #f8fafc;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .brand-badge {
+      background: #1d4ed8;
+      color: #fff;
+      font-size: 11px;
+      padding: 2px 7px;
+      border-radius: 4px;
+      letter-spacing: 0.4px;
+    }
+    .top-controls {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: nowrap;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 4px 10px;
+      border-radius: 999px;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      font-size: 12px;
+      color: var(--text);
+      white-space: nowrap;
+    }
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: var(--muted);
+    }
+    .dot.up { background: var(--green); box-shadow: 0 0 6px var(--green); }
+    .dot.down { background: var(--red); }
+    .pill.warn { border-color: var(--amber); color: #fde68a; }
+    .timer {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 14px;
+      font-weight: 700;
+      color: #f8fafc;
+      letter-spacing: 0.5px;
+    }
+    button {
+      background: var(--surface);
+      color: var(--text);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 5px 10px;
+      font-size: 12px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.15s, border-color 0.15s;
+    }
+    button:hover:not(:disabled) { background: #273549; border-color: #475569; }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
+    button.primary { background: #2563eb; border-color: #3b82f6; color: #fff; }
+    button.primary:hover:not(:disabled) { background: #1d4ed8; }
+    button.success { background: #15803d; border-color: #22c55e; color: #fff; }
+    button.success:hover:not(:disabled) { background: #166534; }
+    button.danger { background: #991b1b; border-color: #ef4444; color: #fff; }
+    button.danger:hover:not(:disabled) { background: #7f1d1d; }
+    button.amber { background: #92400e; border-color: #f59e0b; color: #fef3c7; }
+
+    /* Main 30 / 70 Split */
+    .workspace {
+      display: flex;
+      flex: 1;
+      min-height: 0;
+      width: 100%;
+    }
+    .left-pane {
+      width: 30%;
+      min-width: 280px;
+      max-width: 55%;
+      background: var(--panel);
+      border-right: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+      min-height: 0;
+    }
+    .divider {
+      width: 5px;
+      background: #0b1120;
+      cursor: col-resize;
+      flex-shrink: 0;
+      transition: background 0.15s;
+    }
+    .divider:hover, .divider.dragging { background: var(--accent); }
+    .right-pane {
+      flex: 1;
+      min-width: 0;
+      background: #000;
+      display: flex;
+      flex-direction: column;
+    }
+
+    /* Left Pane Sections */
+    .q-nav {
+      padding: 10px 12px;
+      border-bottom: 1px solid var(--border);
+      background: #0d1424;
+    }
+    .q-nav-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 11px;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--muted);
+    }
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 5px;
+      margin-bottom: 8px;
+    }
+    .mode-tab {
+      padding: 6px 6px;
+      font-size: 11px;
+      font-weight: 600;
+      text-align: center;
+    }
+    .mode-tab.active {
+      background: #1d4ed8;
+      border-color: #60a5fa;
+      color: #fff;
+    }
+    .mode-tab.exam-tab.active {
+      background: #7c3aed;
+      border-color: #a78bfa;
+      color: #fff;
+    }
+    .exam-bar {
+      display: none;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      margin-top: 8px;
+      padding: 6px 8px;
+      background: #1e1b4b;
+      border: 1px solid #6d28d9;
+      border-radius: 6px;
+      font-size: 11.5px;
+    }
+    .exam-bar.visible { display: flex; }
+    .variant-bar {
+      display: none;
+      align-items: center;
+      gap: 6px;
+      margin-top: 8px;
+    }
+    .variant-bar.visible { display: flex; }
+    .variant-bar span {
+      font-size: 11px;
+      color: var(--muted);
+      text-transform: uppercase;
+    }
+    .v-btn {
+      padding: 3px 10px;
+      font-size: 11.5px;
+      font-weight: 600;
+    }
+    .v-btn.active {
+      background: #0284c7;
+      border-color: #38bdf8;
+      color: #fff;
+    }
+    .q-grid {
+      display: grid;
+      grid-template-columns: repeat(6, 1fr);
+      gap: 5px;
+    }
+    .q-btn {
+      padding: 6px 0;
+      text-align: center;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-weight: 600;
+      position: relative;
+    }
+    .q-btn.active {
+      background: #1d4ed8;
+      border-color: #60a5fa;
+      color: #fff;
+    }
+    .q-btn.passed { border-color: var(--green); color: #86efac; }
+    .q-btn.failed { border-color: var(--red); color: #fca5a5; }
+    .q-btn.flagged::after {
+      content: "🚩";
+      position: absolute;
+      top: -5px;
+      right: -3px;
+      font-size: 10px;
+    }
+
+    .q-body {
+      flex: 1;
+      overflow-y: auto;
+      padding: 14px;
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+    }
+    .q-title-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 8px;
+    }
+    .q-title { font-size: 15px; font-weight: 700; color: #f8fafc; }
+    .q-domain { font-size: 11.5px; color: var(--accent); margin-top: 2px; }
+
+    /* Context Switch Box (Real CKA Style) */
+    .ctx-box {
+      background: #0b1220;
+      border: 1px solid #1e40af;
+      border-left: 3px solid var(--accent);
+      border-radius: 6px;
+      padding: 9px 10px;
+    }
+    .ctx-label {
+      font-size: 11px;
+      color: var(--muted);
+      margin-bottom: 5px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .ctx-cmd-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 6px;
+      background: #020617;
+      padding: 6px 8px;
+      border-radius: 4px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      color: #7dd3fc;
+      margin-top: 4px;
+    }
+    .ctx-cmd-row code { overflow-x: auto; white-space: nowrap; }
+    .copy-btn { padding: 2px 7px; font-size: 11px; flex-shrink: 0; }
+
+    .prompt-card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 12px;
+      white-space: pre-wrap;
+      line-height: 1.55;
+      color: #f1f5f9;
+      font-size: 13px;
+    }
+
+    .actions-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .output-box {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      padding: 10px;
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 12px;
+      white-space: pre-wrap;
+      line-height: 1.45;
+      display: none;
+    }
+    .output-box.visible { display: block; }
+    .output-box.pass { border-color: var(--green); }
+    .output-box.fail { border-color: var(--red); }
+
+    /* Terminal Header & Container */
+    .term-header {
+      height: 32px;
+      background: #0b1120;
+      border-bottom: 1px solid var(--border);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 12px;
+      font-size: 12px;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    #terminal-container {
+      flex: 1;
+      width: 100%;
+      min-height: 0;
+      padding: 6px 8px;
+      background: #000;
+    }
+  </style>
+</head>
+<body>
+  <div class="app">
+    <div class="topbar">
+      <div class="brand">
+        <span class="brand-badge">CKA SIM</span>
+        <span>30/70 Break-Fix Exam Lab</span>
+      </div>
+      <div class="top-controls">
+        <div class="pill" id="cluster-pill">
+          <span class="dot" id="cluster-dot"></span>
+          <span id="cluster-text">Checking...</span>
+        </div>
+        <div class="pill" id="ctx-pill" title="Current active kubectl context">
+          <span>ctx:</span>
+          <strong id="active-ctx">...</strong>
+        </div>
+        <div class="pill">
+          <span class="timer" id="timer-display">01:30:00</span>
+          <button id="timer-toggle" style="padding:2px 6px;font-size:11px;">Start</button>
+          <button id="timer-reset" style="padding:2px 6px;font-size:11px;">Reset</button>
+        </div>
+        <button id="btn-cluster-up" class="success">Start VMs</button>
+        <button id="btn-cluster-down">Stop VMs</button>
+        <button id="btn-cluster-reset" class="danger" title="Restore clean-cluster snapshot">Reset Snapshot</button>
+      </div>
+    </div>
+
+    <div class="workspace">
+      <div class="left-pane" id="left-pane">
+        <div class="q-nav">
+          <div class="mode-tabs">
+            <button id="tab-exam" class="mode-tab exam-tab">🎯 Exam Mode (17 Qs · 2h)</button>
+            <button id="tab-twists" class="mode-tab active">Twists Practice (12×2)</button>
+            <button id="tab-drills" class="mode-tab">Blind Break-Fix (10)</button>
+          </div>
+          <div class="q-nav-header">
+            <span id="nav-label">12 Topics × 2 Variants (24 Drills)</span>
+            <button id="btn-random" style="padding:2px 7px;font-size:11px;">Random</button>
+          </div>
+          <div class="q-grid" id="q-grid"></div>
+          <div class="variant-bar visible" id="variant-bar">
+            <span>Variant:</span>
+            <button class="v-btn active" data-var="A">A</button>
+            <button class="v-btn" data-var="B">B</button>
+            <button class="v-btn" id="btn-rand-var" style="margin-left:auto;">🎲 Random Variant</button>
+          </div>
+          <div class="exam-bar" id="std17-bar" style="display:none !important;">
+            <span id="std17-score-label"></span>
+            <button id="btn-submit-std17" class="success" style="display:none;"></button>
+          </div>
+          <div class="exam-bar" id="exam-bar">
+            <span id="exam-score-label">Exam: 0/17 graded</span>
+            <div style="display:flex;gap:5px;">
+              <button id="btn-new-exam" class="primary" style="padding:3px 8px;font-size:11px;">New 2h Exam</button>
+              <button id="btn-finish-exam" class="success" style="padding:3px 8px;font-size:11px;">Submit Exam</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="q-body">
+          <div class="q-title-row">
+            <div>
+              <div class="q-title" id="q-title">Select a question</div>
+              <div class="q-domain" id="q-domain"></div>
+            </div>
+            <button id="btn-flag">Flag</button>
+          </div>
+
+          <div class="ctx-box" id="ctx-box">
+            <div class="ctx-label">
+              <span><strong>MANDATORY:</strong> Switch context before starting</span>
+            </div>
+            <div class="ctx-cmd-row">
+              <code id="ctx-cmd">kubectl config use-context ...</code>
+              <button class="copy-btn" id="btn-copy-ctx">Copy</button>
+            </div>
+            <div class="ctx-cmd-row" id="ssh-row" style="display:none;">
+              <code id="ssh-cmd">ssh cka-cp</code>
+              <button class="copy-btn" id="btn-copy-ssh">Copy</button>
+            </div>
+          </div>
+
+          <div class="prompt-card" id="q-prompt">Loading drills...</div>
+
+          <div class="actions-row">
+            <button id="btn-break" class="primary">Inject / Break Drill</button>
+            <button id="btn-grade" class="success">Grade My Fix</button>
+            <button id="btn-hint">Hint</button>
+            <button id="btn-solution" class="amber">Solution</button>
+          </div>
+
+          <div class="output-box" id="output-box"></div>
+        </div>
+      </div>
+
+      <div class="divider" id="divider" title="Drag to resize split"></div>
+
+      <div class="right-pane">
+        <div class="term-header">
+          <span>Interactive Exam Terminal (70% pane) — <code>k</code> = <code>kubectl</code>, <code>ssh cka-cp|cka-w1|cka-w2</code></span>
+          <button id="btn-reconnect" style="padding:2px 8px;font-size:11px;">Restart Shell</button>
+        </div>
+        <div id="terminal-container"></div>
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/xterm.min.js"></script>
+  <script src="/static/addon-fit.min.js"></script>
+  <script>
+    let mode = "twists"; // 'exam' | 'std17' | 'twists' | 'drills'
+    let drills = [];
+    let twists = [];
+    let std17 = [];
+    let examQs = [];
+    let examSubmitted = false;
+    let currentId = null;
+    let currentVar = "A";
+    const statusMap = {}; // key -> 'passed' | 'failed'
+    const flaggedSet = new Set();
+
+    function currentKey() {
+      if (mode === "twists") return `twist-${currentId}-${currentVar}`;
+      if (mode === "std17") return `std17-${currentId}`;
+      if (mode === "exam") return `exam-${currentId}`;
+      return `drill-${currentId}`;
+    }
+
+    // --- Timer (1h 30m = 5400s speed-run mode) ---
+    let remainingSec = 5400;
+    let timerInterval = null;
+    const timerDisplay = document.getElementById("timer-display");
+    const timerToggle = document.getElementById("timer-toggle");
+
+    function renderTimer() {
+      const h = String(Math.floor(remainingSec / 3600)).padStart(2, "0");
+      const m = String(Math.floor((remainingSec % 3600) / 60)).padStart(2, "0");
+      const s = String(remainingSec % 60).padStart(2, "0");
+      timerDisplay.textContent = `${h}:${m}:${s}`;
+    }
+    timerToggle.onclick = () => {
+      if (timerInterval) {
+        clearInterval(timerInterval);
+        timerInterval = null;
+        timerToggle.textContent = "Start";
+      } else {
+        timerToggle.textContent = "Pause";
+        timerInterval = setInterval(() => {
+          if (remainingSec > 0) remainingSec--;
+          renderTimer();
+        }, 1000);
+      }
+    };
+    document.getElementById("timer-reset").onclick = () => {
+      clearInterval(timerInterval);
+      timerInterval = null;
+      remainingSec = 5400;
+      timerToggle.textContent = "Start";
+      renderTimer();
+    };
+
+    // --- Resizable 30/70 Split Divider ---
+    const divider = document.getElementById("divider");
+    const leftPane = document.getElementById("left-pane");
+    let dragging = false;
+    divider.addEventListener("mousedown", () => {
+      dragging = true;
+      divider.classList.add("dragging");
+      document.body.style.userSelect = "none";
+    });
+    window.addEventListener("mousemove", (e) => {
+      if (!dragging) return;
+      const pct = Math.max(20, Math.min(55, (e.clientX / window.innerWidth) * 100));
+      leftPane.style.width = `${pct}%`;
+      fitTerminal();
+    });
+    window.addEventListener("mouseup", () => {
+      if (!dragging) return;
+      dragging = false;
+      divider.classList.remove("dragging");
+      document.body.style.userSelect = "";
+      fitTerminal();
+    });
+
+    // --- Terminal (xterm.js + WebSocket PTY) ---
+    const term = new Terminal({
+      cursorBlink: true,
+      fontSize: 13.5,
+      fontFamily: 'Menlo, Monaco, "Cascadia Code", "Fira Code", monospace',
+      theme: {
+        background: "#000000",
+        foreground: "#e2e8f0",
+        cursor: "#38bdf8",
+      },
+    });
+    const fitAddon = new FitAddon.FitAddon();
+    term.loadAddon(fitAddon);
+    term.open(document.getElementById("terminal-container"));
+
+    let ws = null;
+    function fitTerminal() {
+      try {
+        fitAddon.fit();
+        if (ws && ws.readyState === WebSocket.OPEN) {
+          ws.send(JSON.stringify({ type: "resize", cols: term.cols, rows: term.rows }));
+        }
+      } catch (_) {}
+    }
+
+    function connectTerminal() {
+      if (ws) { try { ws.close(); } catch (_) {} }
+      term.clear();
+      const proto = location.protocol === "https:" ? "wss" : "ws";
+      ws = new WebSocket(`${proto}://${location.host}/ws/terminal`);
+      ws.onopen = () => {
+        fitTerminal();
+        term.focus();
+      };
+      ws.onmessage = (ev) => term.write(ev.data);
+      ws.onclose = () => term.writeln("\r\n\x1b[33m[Shell disconnected. Click 'Restart Shell' to reconnect.]\x1b[0m");
+    }
+
+    term.onData((data) => {
+      if (ws && ws.readyState === WebSocket.OPEN) {
+        ws.send(JSON.stringify({ type: "input", data }));
+      }
+    });
+    window.addEventListener("resize", fitTerminal);
+    document.getElementById("btn-reconnect").onclick = connectTerminal;
+
+    // --- Drills & API ---
+    function showOutput(text, cls = "") {
+      const box = document.getElementById("output-box");
+      box.className = "output-box visible " + cls;
+      box.textContent = text;
+    }
+
+    function updateExamScoreLabel() {
+      if (!examQs.length) {
+        document.getElementById("exam-score-label").textContent = "Click 'New 2h Exam' to start";
+        return;
+      }
+      let passed = 0, graded = 0;
+      for (const q of examQs) {
+        const st = statusMap[`exam-${q.num}`];
+        if (st === "passed") { passed++; graded++; }
+        else if (st === "failed") { graded++; }
+      }
+      const pct = Math.round((passed / examQs.length) * 100);
+      document.getElementById("exam-score-label").textContent =
+        examSubmitted
+          ? `FINAL: ${passed}/${examQs.length} (${pct}%) ${pct >= 66 ? "PASS 🎉" : "NEED 66%"}`
+          : `Exam: ${passed}/${examQs.length} passed (${graded} checked)`;
+    }
+
+    function renderGrid() {
+      const grid = document.getElementById("q-grid");
+      grid.innerHTML = "";
+      let items = [];
+      if (mode === "twists") items = twists.map((x) => ({ id: x.id, key: `twist-${x.id}-${currentVar}` }));
+      else if (mode === "drills") items = drills.map((x) => ({ id: x.id, key: `drill-${x.id}` }));
+      else if (mode === "std17") items = std17.map((x) => ({ id: x.id, key: `std17-${x.id}` }));
+      else if (mode === "exam") items = examQs.map((x) => ({ id: x.num, key: `exam-${x.num}` }));
+
+      for (const item of items) {
+        const b = document.createElement("button");
+        b.className = "q-btn";
+        b.textContent = item.id;
+        if (item.id === currentId) b.classList.add("active");
+        if (statusMap[item.key] === "passed") b.classList.add("passed");
+        if (statusMap[item.key] === "failed") b.classList.add("failed");
+        if (flaggedSet.has(item.key)) b.classList.add("flagged");
+        b.onclick = () => selectItem(item.id);
+        grid.appendChild(b);
+      }
+      document.querySelectorAll(".v-btn[data-var]").forEach((btn) => {
+        btn.classList.toggle("active", btn.dataset.var === currentVar);
+      });
+      if (mode === "exam") updateExamScoreLabel();
+    }
+
+    function selectItem(id, variant = currentVar) {
+      currentId = id;
+      currentVar = variant;
+      const sshRow = document.getElementById("ssh-row");
+      const btnGrade = document.getElementById("btn-grade");
+      const btnHint = document.getElementById("btn-hint");
+      const btnSol = document.getElementById("btn-solution");
+
+      btnGrade.style.display = "inline-block";
+      btnHint.style.display = (mode === "std17" || (mode === "exam" && !examSubmitted)) ? "none" : "inline-block";
+      btnSol.style.display = (mode === "exam" && !examSubmitted) ? "none" : "inline-block";
+
+      if (mode === "twists") {
+        const t = twists.find((x) => x.id === id);
+        if (!t) return;
+        const v = t.variants[currentVar] || t.variants["A"];
+        document.getElementById("q-title").textContent = `Twist #${t.id} (Variant ${currentVar}) — ${t.title}`;
+        document.getElementById("q-domain").textContent = t.domain;
+        document.getElementById("ctx-cmd").textContent = `kubectl config use-context ${v.context}`;
+        sshRow.style.display = (v.ssh && v.ssh !== "none") ? "flex" : "none";
+        if (v.ssh && v.ssh !== "none") document.getElementById("ssh-cmd").textContent = v.ssh;
+        document.getElementById("q-prompt").textContent = v.prompt.replace(/^Set configuration context:[\s\S]*?\n\n/, "");
+      } else if (mode === "std17") {
+        const q = std17.find((x) => x.id === id);
+        if (!q) return;
+        document.getElementById("q-title").textContent = `Standard Q${q.id} — ${q.title}`;
+        document.getElementById("q-domain").textContent = `Scenario (${q.folder})`;
+        document.getElementById("ctx-cmd").textContent = `kubectl config use-context ${q.context}`;
+        sshRow.style.display = (q.ssh && q.ssh !== "none") ? "flex" : "none";
+        if (q.ssh && q.ssh !== "none") document.getElementById("ssh-cmd").textContent = q.ssh;
+        document.getElementById("q-prompt").textContent = q.prompt;
+      } else if (mode === "exam") {
+        const q = examQs.find((x) => x.num === id);
+        if (!q) return;
+        document.getElementById("q-title").textContent = `Exam Question ${q.num} / ${examQs.length}`;
+        document.getElementById("q-domain").textContent = examSubmitted ? `${q.title} — ${q.domain}` : `${q.domain} (Hints hidden until Submit)`;
+        document.getElementById("ctx-cmd").textContent = `kubectl config use-context ${q.context}`;
+        sshRow.style.display = (q.ssh && q.ssh !== "none") ? "flex" : "none";
+        if (q.ssh && q.ssh !== "none") document.getElementById("ssh-cmd").textContent = q.ssh;
+        document.getElementById("q-prompt").textContent = q.prompt.replace(/^Set configuration context:[\s\S]*?\n\n/, "");
+      } else {
+        const d = drills.find((x) => x.id === id);
+        if (!d) return;
+        document.getElementById("q-title").textContent = `Blind Drill #${d.id}`;
+        document.getElementById("q-domain").textContent = d.meta;
+        document.getElementById("ctx-cmd").textContent = `kubectl config use-context ${d.context}`;
+        sshRow.style.display = (d.ssh && d.ssh !== "none") ? "flex" : "none";
+        if (d.ssh && d.ssh !== "none") document.getElementById("ssh-cmd").textContent = d.ssh;
+        document.getElementById("q-prompt").textContent = d.prompt.replace(/^Set configuration context:[\s\S]*?\n\n/, "");
+      }
+      document.getElementById("btn-flag").textContent = flaggedSet.has(currentKey()) ? "Unflag 🚩" : "Flag";
+      document.getElementById("output-box").className = "output-box";
+      renderGrid();
+    }
+
+    async function startNewExam() {
+      const res = await fetch("/api/exam/new", { method: "POST" });
+      const data = await res.json();
+      examQs = data.exam || [];
+      examSubmitted = false;
+      for (const q of examQs) delete statusMap[`exam-${q.num}`];
+      // Reset & start 1h 30m countdown timer
+      clearInterval(timerInterval);
+      remainingSec = 5400;
+      renderTimer();
+      timerToggle.textContent = "Pause";
+      timerInterval = setInterval(() => {
+        if (remainingSec > 0) remainingSec--;
+        renderTimer();
+      }, 1000);
+      if (examQs.length) selectItem(examQs[0].num);
+      showOutput("New 17-Question 2-Hour CKA Exam generated (12 randomized Twist A/B/C questions + 5 core troubleshooting/RBAC slots).\nClick 'Inject / Break Drill' on each question as you work through Q01..Q17!", "pass");
+    }
+
+    function switchMode(newMode) {
+      mode = newMode;
+      document.getElementById("tab-exam").classList.toggle("active", mode === "exam");
+      document.getElementById("tab-std17")?.classList.toggle("active", mode === "std17");
+      document.getElementById("tab-twists").classList.toggle("active", mode === "twists");
+      document.getElementById("tab-drills").classList.toggle("active", mode === "drills");
+      document.getElementById("variant-bar").classList.toggle("visible", mode === "twists");
+      document.getElementById("std17-bar").classList.toggle("visible", mode === "std17");
+      document.getElementById("exam-bar").classList.toggle("visible", mode === "exam");
+      const labels = {
+        exam: "Timed 2h Mock Exam (17 Randomized Qs)",
+        std17: "Practice",
+        twists: "12 Topics × 3 Variants (36 Drills)",
+        drills: "10 Blind Troubleshooting Drills",
+      };
+      document.getElementById("nav-label").textContent = labels[mode];
+      if (mode === "exam") {
+        if (!examQs.length) { startNewExam(); return; }
+        selectItem(examQs[0].num);
+      } else if (mode === "std17" && std17.length) {
+        selectItem(std17[0].id);
+      } else if (mode === "twists" && twists.length) {
+        selectItem(twists[0].id, "A");
+      } else if (mode === "drills" && drills.length) {
+        selectItem(drills[0].id);
+      }
+    }
+
+    document.getElementById("tab-exam").onclick = () => switchMode("exam");
+    if (document.getElementById("tab-std17")) document.getElementById("tab-std17").onclick = () => switchMode("std17");
+    document.getElementById("tab-twists").onclick = () => switchMode("twists");
+    document.getElementById("tab-drills").onclick = () => switchMode("drills");
+    document.getElementById("btn-submit-std17").onclick = async (e) => {
+      e.target.disabled = true;
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerToggle.textContent = "Start";
+      showOutput("Grading ALL 17 questions against your live cluster... (~15-25s)");
+      try {
+        const res = await fetch("/api/standard17/grade-all", { method: "POST" });
+        const data = await res.json();
+        const lines = [
+          `STANDARD 17 SCORE: ${data.passed} / ${data.total} (${data.percent}%) — ${data.percent >= 66 ? "PASS (>= 66%) 🎉" : "BELOW 66%"}`,
+          "--------------------------------------------------",
+        ];
+        for (const r of data.results || []) {
+          statusMap[`std17-${r.id}`] = r.passed ? "passed" : "failed";
+          lines.push(`Q${r.id} [${r.passed ? "PASS" : "FAIL"}] ${r.title}`);
+          if (!r.passed && r.output) {
+            for (const l of r.output.split("\n")) {
+              if (l.includes("[FAIL]") || l.includes("[PASS]")) lines.push("   " + l.trim());
+            }
+          }
+        }
+        lines.push("--------------------------------------------------");
+        document.getElementById("std17-score-label").textContent =
+          `Standard 17: ${data.passed}/${data.total} (${data.percent}%)`;
+        renderGrid();
+        showOutput(lines.join("\n"), data.percent >= 66 ? "pass" : "fail");
+      } finally {
+        e.target.disabled = false;
+      }
+    };
+
+    document.getElementById("btn-new-exam").onclick = () => {
+      if (!examQs.length || confirm("Generate a brand-new randomized 17-question 2-hour exam?")) startNewExam();
+    };
+    document.getElementById("btn-finish-exam").onclick = async (e) => {
+      if (!examQs.length) return;
+      e.target.disabled = true;
+      clearInterval(timerInterval);
+      timerInterval = null;
+      timerToggle.textContent = "Start";
+      showOutput("Grading all 17 Exam questions against your live cluster... (takes ~15-25s)");
+      try {
+        const res = await fetch("/api/exam/grade-all", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ exam: examQs }),
+        });
+        const data = await res.json();
+        examSubmitted = true;
+        const lines = [
+          `FINAL EXAM SCORE: ${data.passed} / ${data.total} (${data.percent}%) — ${data.percent >= 66 ? "PASS (>= 66%) 🎉" : "BELOW 66%"}`,
+          "--------------------------------------------------",
+        ];
+        for (const r of data.results || []) {
+          statusMap[`exam-${r.num}`] = r.passed ? "passed" : "failed";
+          lines.push(`Q${r.num} [${r.passed ? "PASS" : "FAIL"}] ${r.title}`);
+        }
+        lines.push("--------------------------------------------------");
+        lines.push("Hints & Solutions are now unlocked. Click any Q# then 'Grade My Fix' to see its check details.");
+        selectItem(currentId);
+        showOutput(lines.join("\n"), data.percent >= 66 ? "pass" : "fail");
+      } finally {
+        e.target.disabled = false;
+      }
+    };
+    document.querySelectorAll(".v-btn[data-var]").forEach((btn) => {
+      btn.onclick = () => selectItem(currentId, btn.dataset.var);
+    });
+    document.getElementById("btn-rand-var").onclick = () => {
+      const vars = ["A", "B"];
+      selectItem(currentId, vars[Math.floor(Math.random() * vars.length)]);
+    };
+
+    async function refreshStatus() {
+      try {
+        const res = await fetch("/api/status");
+        const data = await res.json();
+        const dot = document.getElementById("cluster-dot");
+        const txt = document.getElementById("cluster-text");
+        if (data.running) {
+          dot.className = "dot up";
+          txt.textContent = "Cluster Running (3/3)";
+        } else {
+          dot.className = "dot down";
+          txt.textContent = "Cluster Stopped (0 RAM)";
+        }
+        const ctxEl = document.getElementById("active-ctx");
+        const ctxPill = document.getElementById("ctx-pill");
+        ctxEl.textContent = data.current_context || "none";
+        if (data.current_context === "k8s-sandbox") {
+          ctxPill.classList.add("warn");
+        } else {
+          ctxPill.classList.remove("warn");
+        }
+      } catch (_) {}
+    }
+
+    // Copy buttons (also optionally paste into terminal on shift-click)
+    function copyText(text, btn) {
+      const done = () => {
+        const old = btn.textContent;
+        btn.textContent = "Copied!";
+        setTimeout(() => (btn.textContent = old), 1200);
+      };
+      if (navigator.clipboard && window.isSecureContext) {
+        navigator.clipboard.writeText(text).then(done).catch(() => fallbackCopy(text, done));
+      } else {
+        fallbackCopy(text, done);
+      }
+    }
+    function fallbackCopy(text, cb) {
+      const ta = document.createElement("textarea");
+      ta.value = text;
+      ta.style.position = "fixed";
+      ta.style.opacity = "0";
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand("copy"); } catch (_) {}
+      document.body.removeChild(ta);
+      cb();
+    }
+    document.getElementById("btn-copy-ctx").onclick = (e) => copyText(document.getElementById("ctx-cmd").textContent, e.target);
+    document.getElementById("btn-copy-ssh").onclick = (e) => copyText(document.getElementById("ssh-cmd").textContent, e.target);
+
+    document.getElementById("btn-flag").onclick = () => {
+      if (!currentId) return;
+      const k = currentKey();
+      if (flaggedSet.has(k)) flaggedSet.delete(k);
+      else flaggedSet.add(k);
+      selectItem(currentId, currentVar);
+    };
+
+    function resolveApiUrls() {
+      if (mode === "twists") {
+        return {
+          brk: `/api/twist/${currentId}/${currentVar}/break`,
+          grd: `/api/twist/${currentId}/${currentVar}/grade`,
+          hnt: `/api/twist/${currentId}/${currentVar}/hint`,
+          sol: `/api/twist/${currentId}/${currentVar}/solution`,
+        };
+      }
+      if (mode === "std17") {
+        const q = std17.find((x) => x.id === currentId);
+        return {
+          brk: `/api/standard17/${q.num}/break`,
+          grd: `/api/standard17/${q.num}/grade`,
+          hnt: null,
+          sol: `/api/standard17/${q.num}/solution`,
+        };
+      }
+      if (mode === "exam") {
+        const q = examQs.find((x) => x.num === currentId);
+        if (q.kind === "twist") {
+          return {
+            brk: `/api/twist/${q.ref_id}/${q.variant}/break`,
+            grd: `/api/twist/${q.ref_id}/${q.variant}/grade`,
+            hnt: `/api/twist/${q.ref_id}/${q.variant}/hint`,
+            sol: `/api/twist/${q.ref_id}/${q.variant}/solution`,
+          };
+        }
+        return {
+          brk: `/api/break/${q.ref_id}`,
+          grd: `/api/grade/${q.ref_id}`,
+          hnt: `/api/hint/${q.ref_id}`,
+          sol: `/api/solution/${q.ref_id}`,
+        };
+      }
+      return {
+        brk: `/api/break/${currentId}`,
+        grd: `/api/grade/${currentId}`,
+        hnt: `/api/hint/${currentId}`,
+        sol: `/api/solution/${currentId}`,
+      };
+    }
+
+    document.getElementById("btn-random").onclick = () => {
+      if (mode === "exam" && examQs.length) {
+        selectItem(examQs[Math.floor(Math.random() * examQs.length)].num);
+      } else if (mode === "std17" && std17.length) {
+        selectItem(std17[Math.floor(Math.random() * std17.length)].id);
+      } else if (mode === "twists" && twists.length) {
+        const pick = twists[Math.floor(Math.random() * twists.length)];
+        const vars = ["A", "B"];
+        selectItem(pick.id, vars[Math.floor(Math.random() * vars.length)]);
+      } else if (mode === "drills" && drills.length) {
+        selectItem(drills[Math.floor(Math.random() * drills.length)].id);
+      }
+    };
+
+    document.getElementById("btn-break").onclick = async (e) => {
+      if (!currentId) return;
+      e.target.disabled = true;
+      const { brk } = resolveApiUrls();
+      showOutput(`Loading question into cluster...`);
+      try {
+        const res = await fetch(brk, { method: "POST" });
+        const data = await res.json();
+        showOutput(data.output, data.ok ? "pass" : "fail");
+        refreshStatus();
+      } finally {
+        e.target.disabled = false;
+      }
+    };
+
+    document.getElementById("btn-grade").onclick = async (e) => {
+      if (!currentId) return;
+      const { grd } = resolveApiUrls();
+      if (!grd) return;
+      e.target.disabled = true;
+      showOutput(`Grading against live cluster...`);
+      try {
+        const res = await fetch(grd, { method: "POST" });
+        const data = await res.json();
+        statusMap[currentKey()] = data.passed ? "passed" : "failed";
+        renderGrid();
+        showOutput(data.output, data.passed ? "pass" : "fail");
+        refreshStatus();
+      } finally {
+        e.target.disabled = false;
+      }
+    };
+
+    document.getElementById("btn-hint").onclick = async () => {
+      if (!currentId) return;
+      const { hnt } = resolveApiUrls();
+      if (!hnt) return;
+      const res = await fetch(hnt);
+      const data = await res.json();
+      showOutput(`HINT:\n${data.hint}`);
+    };
+
+    document.getElementById("btn-solution").onclick = async () => {
+      if (!currentId) return;
+      if (!confirm(`Reveal root cause and full solution?`)) return;
+      const { sol } = resolveApiUrls();
+      const res = await fetch(sol);
+      const data = await res.json();
+      showOutput(`SOLUTION:\n${data.solution}`);
+    };
+
+    async function runClusterAction(action, btn, msg) {
+      btn.disabled = true;
+      showOutput(msg);
+      try {
+        const res = await fetch(`/api/cluster/${action}`, { method: "POST" });
+        const data = await res.json();
+        showOutput(data.output, data.ok ? "pass" : "fail");
+        refreshStatus();
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    document.getElementById("btn-cluster-up").onclick = (e) =>
+      runClusterAction("up", e.target, "Starting all 3 Multipass VMs and waiting for Ready nodes...");
+    document.getElementById("btn-cluster-down").onclick = (e) =>
+      runClusterAction("down", e.target, "Shutting down all 3 Multipass VMs (0 RAM / 0 CPU)...");
+    document.getElementById("btn-cluster-reset").onclick = (e) => {
+      if (!confirm("Restore all 3 VMs back to the pristine 'clean-cluster' snapshot?")) return;
+      runClusterAction("reset", e.target, "Restoring clean-cluster snapshot on all 3 VMs...");
+    };
+
+    // Init
+    (async () => {
+      const [dRes, tRes, sRes] = await Promise.all([
+        fetch("/api/drills"),
+        fetch("/api/twists"),
+        fetch("/api/standard17"),
+      ]);
+      drills = (await dRes.json()).drills || [];
+      twists = (await tRes.json()).twists || [];
+      std17 = (await sRes.json()).questions || [];
+      switchMode("std17");
+      connectTerminal();
+      refreshStatus();
+      setInterval(refreshStatus, 5000);
+    })();
+  </script>
+</body>
+</html>

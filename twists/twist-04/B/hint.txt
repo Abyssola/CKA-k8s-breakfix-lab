@@ -1,0 +1,1 @@
+Edit `deploy/report-app` and reduce the `12` CPU requests/limits on both containers.

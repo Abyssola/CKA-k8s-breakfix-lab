@@ -1,0 +1,11 @@
+Root cause:
+1. `/var/lib/kubelet/config.yaml` on `cka-w2` had a broken `clientCAFile` path (`/etc/kubernetes/pki/ca-missing.crt` instead of `/etc/kubernetes/pki/ca.crt`).
+2. `kubelet` was stopped.
+3. `cka-w2` was also cordoned (`SchedulingDisabled`).
+
+Fix:
+  ./cka-lab.sh ssh w2
+  sudo sed -i 's/ca-missing.crt/ca.crt/g' /var/lib/kubelet/config.yaml
+  sudo systemctl restart kubelet
+  exit
+  kubectl uncordon cka-w2

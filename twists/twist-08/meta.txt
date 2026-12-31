@@ -1,0 +1,2 @@
+Taints, Tolerations & Node Affinity
+Workloads & Scheduling (15%) — Q10 Twists

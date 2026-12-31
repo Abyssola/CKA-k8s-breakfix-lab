@@ -1,0 +1,8 @@
+Set configuration context:
+  kubectl config use-context k8s-ops
+
+Context: Worker node cka-w1 has taint tier=gpu:NoExecute and label hw=gpu. Deployment ml-worker in namespace sched-b is stuck Pending.
+
+Task:
+1. Do NOT remove the taint on cka-w1.
+2. Fix Deployment ml-worker in sched-b so both replicas (2/2) run on cka-w1.

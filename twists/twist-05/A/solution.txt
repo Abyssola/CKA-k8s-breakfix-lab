@@ -1,0 +1,1 @@
+Use `autoscaling/v2` HPA YAML with `minReplicas: 1`, `maxReplicas: 4`, CPU `averageUtilization: 50`, and `behavior.scaleDown.stabilizationWindowSeconds: 30`.

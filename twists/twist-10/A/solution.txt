@@ -1,0 +1,1 @@
+Create `allow-fe-to-db` in `be-a` with `ingress[0].from[0]` having both `namespaceSelector` (`kubernetes.io/metadata.name: fe-a`) and `podSelector` (`app: web`) on TCP port `80`.

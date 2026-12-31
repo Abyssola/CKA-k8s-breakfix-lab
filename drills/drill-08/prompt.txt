@@ -1,0 +1,10 @@
+Set configuration context:
+  kubectl config use-context k8s-ops
+
+Context: A recent release of portal-web in namespace web-ops broke the service.
+
+Task:
+Deployment portal-web in namespace web-ops currently has 0 Ready pods.
+1. Investigate why the pods are failing to start or become Ready.
+2. Fix the Deployment (or its ConfigMap) so that portal-web has 2/2 Ready replicas.
+3. Verify Service portal-svc in web-ops has 2 ready endpoints serving HTTP 200 on /.

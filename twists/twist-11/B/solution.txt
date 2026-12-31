@@ -1,0 +1,2 @@
+k -n tls-b edit cm nginx-tls-cm  # set ssl_protocols TLSv1.2 TLSv1.3;
+k -n tls-b rollout restart deploy nginx-tls

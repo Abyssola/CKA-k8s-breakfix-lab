@@ -1,0 +1,9 @@
+Set configuration context:
+  kubectl config use-context k8s-ops
+
+Context: You need to generate a Helm manifest for Argo CD without installing CRDs.
+
+Task:
+1. Add the official Argo Helm repo named argo-a (https://argoproj.github.io/argo-helm).
+2. Create namespace gitops-a.
+3. Use helm template for chart argo-a/argo-cd in namespace gitops-a with CRDs **disabled** (crds.install=false), and save the rendered YAML to /tmp/argo-a.yaml.

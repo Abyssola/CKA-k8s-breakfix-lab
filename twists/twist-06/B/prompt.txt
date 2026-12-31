@@ -1,0 +1,8 @@
+Set configuration context:
+  kubectl config use-context k8s-net
+
+Context: You are inspecting installed CNI and Gateway CRDs.
+
+Task:
+1. Save a list of all CRDs containing projectcalico.org to /tmp/calico-crds.txt.
+2. Save the kubectl explain documentation for gateway.spec.listeners to /tmp/gw-listeners.txt.

@@ -1,0 +1,9 @@
+Root cause:
+1. Role `audit-reader` only had `verbs: ["get"]` on `pods` (missing `list` verb and `configmaps` resource).
+2. RoleBinding `audit-reader-binding` bound the Role to ServiceAccount `default` instead of `audit-sa`.
+
+Fix:
+  kubectl -n sec-audit edit role audit-reader
+  # Set resources: ["pods", "configmaps"] and verbs: ["get", "list"]
+  kubectl -n sec-audit edit rolebinding audit-reader-binding
+  # Change subject name from default to audit-sa

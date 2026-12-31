@@ -1,0 +1,1 @@
+Check `k get pc` → `user-max` is `80000`, so create `critical-nonpreempt` with `--value=79999 --preemption-policy=Never`.

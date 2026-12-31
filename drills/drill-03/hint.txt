@@ -1,0 +1,1 @@
+SSH into `cka-cp`, use `sudo crictl ps -a | grep apiserver` and `sudo crictl logs <id>` (or check `/var/log/pods/`) to see why `kube-apiserver` is crashing.

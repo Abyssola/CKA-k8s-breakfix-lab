@@ -1,0 +1,1 @@
+Edit `deploy/web-np` to declare port `80` (`name: http`, `protocol: TCP`), then create NodePort Service `web-np-svc` (`port: 80, targetPort: 80, nodePort: 30080, selector: {app: web-np}`).

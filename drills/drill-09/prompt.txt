@@ -1,0 +1,10 @@
+Set configuration context:
+  kubectl config use-context k8s-net
+
+Context: A zero-trust egress policy was applied in namespace mesh-dns, breaking service communication.
+
+Task:
+In namespace mesh-dns:
+1. Pod client-app must be able to resolve DNS and make HTTP requests to http://api-svc.mesh-dns.svc.cluster.local:80 (returning HTTP 200).
+2. Keep the default-deny egress restriction in place (do NOT delete deny-all-egress or allow egress to 0.0.0.0/0).
+3. Add or fix the NetworkPolicy so client-app can reach CoreDNS and api-svc pods only.

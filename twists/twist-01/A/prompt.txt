@@ -1,0 +1,9 @@
+Set configuration context:
+  kubectl config use-context k8s-prod
+
+Context: A database deployment in namespace db-a was deleted, leaving behind a retained PersistentVolume pv-alpha.
+
+Task:
+1. Create a PVC named db-claim in namespace db-a with ReadWriteOnce, 250Mi storage, and storageClassName: manual-a so it binds to pv-alpha.
+2. Update the Deployment manifest at /tmp/db-a-deploy.yaml to mount PVC db-claim at /var/lib/data and apply it.
+3. Ensure Deployment db-app in db-a is 1/1 Ready and db-claim is Bound.

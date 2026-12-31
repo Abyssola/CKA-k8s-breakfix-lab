@@ -1,0 +1,9 @@
+Set configuration context:
+  kubectl config use-context k8s-prod
+Target node (if SSH needed): ssh cka-cp
+
+Context: After a control-plane migration on cka-cp, kubectl fails to reach the Kubernetes API server.
+
+Task:
+1. SSH into cka-cp (ssh cka-cp), investigate why kube-apiserver is failing to connect to etcd.
+2. Fix /etc/kubernetes/manifests/kube-apiserver.yaml and verify all 3 nodes report Ready.

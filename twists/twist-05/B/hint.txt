@@ -1,0 +1,1 @@
+Generate with `k -n hpa-b autoscale deploy api-deploy --name=api-hpa --cpu-percent=70 --min=2 --max=6 --dry-run=client -o yaml > hpa.yaml` and add `behavior.scaleDown.stabilizationWindowSeconds: 60`.

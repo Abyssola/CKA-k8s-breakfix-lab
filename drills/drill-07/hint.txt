@@ -1,0 +1,1 @@
+Run `kubectl -n prod-sched describe pods -l app=checkout-api` and inspect the Events, tolerations, and resource requests.
