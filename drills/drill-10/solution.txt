@@ -1,6 +1,0 @@
-Root causes (5 spec errors):
-1. `edge-gateway` used `gatewayClassName: wrong-gw-class` -> should be `cka-gw-class`.
-2. `edge-gateway` listener hostname was `wrong.cka.local` -> should be `app.cka.local` (or `*.cka.local`).
-3. `app-route` `parentRefs[0].name` was `missing-gateway` -> should be `edge-gateway`.
-4. `app-route` `hostnames[0]` was `wrong.cka.local` -> should be `app.cka.local`.
-5. `app-route` backendRefs had `v1-svc` port `8080` (should be `80`) and `v2-service` (should be `v2-svc`).

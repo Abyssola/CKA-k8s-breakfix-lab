@@ -1,7 +1,6 @@
 #!/usr/bin/env bash
 set -u
-PASS=0; TOTAL=5
-SA="system:serviceaccount:sec-audit:audit-sa"
+PASS=0; TOTAL=4
 check() {
   if eval "$2" >/dev/null 2>&1; then
     echo "  [PASS] $1"; PASS=$((PASS+1))
@@ -9,11 +8,10 @@ check() {
     echo "  [FAIL] $1"
   fi
 }
-check "audit-sa can list pods in sec-audit" "kubectl auth can-i list pods -n sec-audit --as=${SA} | grep -qx yes"
-check "audit-sa can list configmaps in sec-audit" "kubectl auth can-i list configmaps -n sec-audit --as=${SA} | grep -qx yes"
-check "audit-sa does NOT have cluster-wide delete secrets (least privilege)" "kubectl auth can-i delete secrets -A --as=${SA} | grep -qx no"
-check "Pod auditor logs show OK" "kubectl -n sec-audit logs auditor --tail=3 | grep -q 'OK pods=200 configmaps=200'"
-check "Active kubectl context is k8s-sec" "kubectl config current-context | grep -qx k8s-sec"
+check "Deployment portal-web has 2/2 Ready replicas" "test \"\$(kubectl -n web-ops get deploy portal-web -o jsonpath='{.status.readyReplicas}')\" = '2'"
+check "Service portal-svc has 2 ready endpoints" "test \"\$(kubectl -n web-ops get endpoints portal-svc -o jsonpath='{.subsets[0].addresses[*].ip}' | wc -w | tr -d ' ')\" = '2'"
+check "HTTP 200 returned from portal-svc" "kubectl -n web-ops run tmp-check-08 --rm -i --restart=Never --image=curlimages/curl:8.11.1 -- curl -s -o /dev/null -w '%{http_code}' --max-time 5 http://portal-svc/ | grep -qx 200"
+check "Active kubectl context is k8s-ops" "kubectl config current-context | grep -qx k8s-ops"
 echo ""
 echo "Score: ${PASS}/${TOTAL}"
 [[ $PASS -eq $TOTAL ]] && echo "RESULT: PASS" || { echo "RESULT: FAIL"; exit 1; }

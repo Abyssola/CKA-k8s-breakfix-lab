@@ -1,7 +1,0 @@
-Root cause (2 issues):
-1. `pv-ledger` has a stale `spec.claimRef` pointing to `old-fin-ns/old-ledger-pvc` (putting it in `Released` state so no new PVC can bind to it).
-2. `pv-ledger` has `storageClassName: fast-local`, while PVC `ledger-data` requests `storageClassName: manual-local`.
-
-Fix:
-  # Clear claimRef and align storageClassName on pv-ledger
-  kubectl patch pv pv-ledger --type=json -p='[{"op":"remove","path":"/spec/claimRef"},{"op":"replace","path":"/spec/storageClassName","value":"manual-local"}]'

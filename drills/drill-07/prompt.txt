@@ -1,9 +1,0 @@
-Set configuration context:
-  kubectl config use-context k8s-prod
-
-Context: A dedicated node pool was configured for critical workloads.
-
-Task:
-Deployment checkout-api (2 replicas) in namespace prod-sched is stuck in Pending.
-1. Do NOT remove the env=dedicated:NoSchedule taint from cka-w1.
-2. Fix checkout-api so both replicas are Running and Ready, with at least 1 replica scheduled on cka-w1.

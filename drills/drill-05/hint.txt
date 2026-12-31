@@ -1,1 +1,1 @@
-Inspect the Role `audit-reader` and RoleBinding `audit-reader-binding` in `sec-audit`, and test with `kubectl auth can-i --as=system:serviceaccount:sec-audit:audit-sa`.
+Run `kubectl -n web-ops describe pods -l app=portal-web`. Fix the startup error first, then watch the readiness probe.

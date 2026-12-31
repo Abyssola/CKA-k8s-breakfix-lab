@@ -1,10 +1,10 @@
 Set configuration context:
-  kubectl config use-context k8s-sec
+  kubectl config use-context k8s-ops
 
-Context: A security audit job in namespace sec-audit is failing with HTTP 403 Forbidden errors.
+Context: A recent release of portal-web in namespace web-ops broke the service.
 
 Task:
-Pod auditor in namespace sec-audit uses ServiceAccount audit-sa and queries the Kubernetes API to list Pods and list ConfigMaps in namespace sec-audit.
-1. Diagnose why auditor is getting 403 errors.
-2. Grant audit-sa the minimum required RBAC permissions in namespace sec-audit (do NOT bind cluster-admin or grant cluster-wide * privileges).
-3. Verify kubectl auth can-i list pods and list configmaps succeed as system:serviceaccount:sec-audit:audit-sa and auditor logs report OK.
+Deployment portal-web in namespace web-ops currently has 0 Ready pods.
+1. Investigate why the pods are failing to start or become Ready.
+2. Fix the Deployment (or its ConfigMap) so that portal-web has 2/2 Ready replicas.
+3. Verify Service portal-svc in web-ops has 2 ready endpoints serving HTTP 200 on /.

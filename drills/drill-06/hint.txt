@@ -1,1 +1,0 @@
-Run `kubectl get pv pv-ledger -o yaml` and `kubectl -n fin-storage describe pvc ledger-data`. Pay close attention to `status.phase`, `claimRef`, and `storageClassName`.

@@ -1,60 +1,61 @@
 #!/usr/bin/env bash
 set -euo pipefail
 kubectl config use-context kubernetes-admin@kubernetes >/dev/null 2>&1 || true
-kubectl delete ns sec-audit --ignore-not-found --wait=true >/dev/null 2>&1 || true
-kubectl create ns sec-audit
+kubectl delete ns web-ops --ignore-not-found --wait=true >/dev/null 2>&1 || true
+kubectl create ns web-ops
 cat <<'EOF' | kubectl apply -f -
 apiVersion: v1
-kind: ServiceAccount
+kind: ConfigMap
 metadata:
-  name: audit-sa
-  namespace: sec-audit
+  name: portal-config
+  namespace: web-ops
+data:
+  APP_ENV: "production"
 ---
-apiVersion: rbac.authorization.k8s.io/v1
-kind: Role
+apiVersion: apps/v1
+kind: Deployment
 metadata:
-  name: audit-reader
-  namespace: sec-audit
-rules:
-- apiGroups: [""]
-  resources: ["pods"]
-  verbs: ["get"]
----
-apiVersion: rbac.authorization.k8s.io/v1
-kind: RoleBinding
-metadata:
-  name: audit-reader-binding
-  namespace: sec-audit
-subjects:
-- kind: ServiceAccount
-  name: default
-  namespace: sec-audit
-roleRef:
-  kind: Role
-  name: audit-reader
-  apiGroup: rbac.authorization.k8s.io
+  name: portal-web
+  namespace: web-ops
+spec:
+  replicas: 2
+  selector:
+    matchLabels:
+      app: portal-web
+  template:
+    metadata:
+      labels:
+        app: portal-web
+    spec:
+      containers:
+      - name: web
+        image: nginx:alpine
+        ports:
+        - containerPort: 80
+        env:
+        - name: BANNER_TEXT
+          valueFrom:
+            configMapKeyRef:
+              name: portal-config
+              key: BANNER_MSG
+        readinessProbe:
+          httpGet:
+            path: /nonexistent-health-check
+            port: 8080
+          initialDelaySeconds: 2
+          periodSeconds: 3
 ---
 apiVersion: v1
-kind: Pod
+kind: Service
 metadata:
-  name: auditor
-  namespace: sec-audit
+  name: portal-svc
+  namespace: web-ops
 spec:
-  serviceAccountName: audit-sa
-  containers:
-  - name: checker
-    image: curlimages/curl:8.11.1
-    command:
-    - /bin/sh
-    - -c
-    - |
-      while true; do
-        TOKEN=$(cat /var/run/secrets/kubernetes.io/serviceaccount/token)
-        P=$(curl -sk -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $TOKEN" https://kubernetes.default.svc/api/v1/namespaces/sec-audit/pods)
-        C=$(curl -sk -o /dev/null -w "%{http_code}" -H "Authorization: Bearer $TOKEN" https://kubernetes.default.svc/api/v1/namespaces/sec-audit/configmaps)
-        if [ "$P" = "200" ] && [ "$C" = "200" ]; then echo "OK pods=200 configmaps=200"; else echo "ERR pods=$P configmaps=$C"; fi
-        sleep 5
-      done
+  selector:
+    app: portal-web
+  ports:
+  - port: 80
+    targetPort: 80
 EOF
 
 # Switch active context to decoy so candidate must run 'kubectl config use-context'

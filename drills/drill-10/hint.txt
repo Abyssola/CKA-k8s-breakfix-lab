@@ -1,1 +1,0 @@
-Compare `kubectl -n edge-gw get gateway,httproute -o yaml` carefully against the GatewayClass name, hostnames, `parentRefs`, and `backendRefs` service names & ports.

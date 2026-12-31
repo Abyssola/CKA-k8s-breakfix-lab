@@ -1,9 +1,8 @@
-Root cause:
-1. Role `audit-reader` only had `verbs: ["get"]` on `pods` (missing `list` verb and `configmaps` resource).
-2. RoleBinding `audit-reader-binding` bound the Role to ServiceAccount `default` instead of `audit-sa`.
+Root cause (2 issues):
+1. `CreateContainerConfigError`: env var `BANNER_TEXT` references missing ConfigMap key `BANNER_MSG` in `portal-config`.
+2. `readinessProbe` hits `/nonexistent-health-check` on port `8080`, whereas nginx serves `/` on port `80`.
 
 Fix:
-  kubectl -n sec-audit edit role audit-reader
-  # Set resources: ["pods", "configmaps"] and verbs: ["get", "list"]
-  kubectl -n sec-audit edit rolebinding audit-reader-binding
-  # Change subject name from default to audit-sa
+  kubectl -n web-ops patch cm portal-config -p '{"data":{"BANNER_MSG":"Welcome"}}'
+  kubectl -n web-ops edit deploy portal-web
+  # Fix readinessProbe httpGet path to "/" and port to 80

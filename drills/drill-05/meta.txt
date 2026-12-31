@@ -1,1 +1,1 @@
-Cluster Architecture (25%) — RBAC Least-Privilege Failure
+Workloads & Troubleshooting (30%) — Broken Rollout, Probe & ConfigMap
